@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Calculator</title>
+    <style>
+        /* ตั้งค่าพื้นหลังของหน้าเว็บให้เป็นสีเทาอ่อน เพื่อให้เครื่องคิดเลขสีแดงดูโดดเด่น */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #e0e0e0;
+            font-family: 'Helvetica', Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* กล่องเครื่องคิดเลข */
+        .calculator {
+            background-color: #8B0000; /* สีแดงเข้ม */
+            padding: 25px;
+            border-radius: 15px; /* ขอบโค้งมน */
+            box-shadow: 0px 15px 30px rgba(0, 0, 0, 0.4); /* เพิ่มเงาให้ดูมีมิติ */
+            width: 320px;
+        }
+
+        /* หน้าจอแสดงผล */
+        #display {
+            width: 100%;
+            height: 70px;
+            background-color: #FFEBEE; /* สีชมพูอ่อน */
+            color: #B71C1C; /* สีตัวอักษรสีแดงเข้ม */
+            font-size: 36px;
+            font-weight: bold;
+            text-align: right;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            box-sizing: border-box; /* ป้องกันไม่ให้ padding ดันกล่องกว้างเกินไป */
+            box-shadow: inset 0px 4px 8px rgba(0,0,0,0.1); /* เงาด้านในจอ */
+        }
+
+        /* จัดเรียงปุ่มเป็นตาราง 4 คอลัมน์ */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* สไตล์ของปุ่มทั่วไป (ตัวเลข) */
+        button {
+            height: 65px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background-color: #E53935; /* สีแดงสด */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s; /* อนิเมชั่นตอนกด */
+            box-shadow: 0px 4px 0px #b71c1c; /* ขอบเงาด้านล่างปุ่ม */
+        }
+
+        /* เอฟเฟกต์เมื่อเอาเมาส์ชี้ */
+        button:hover {
+            background-color: #FF5252;
+        }
+
+        /* เอฟเฟกต์เมื่อคลิกปุ่ม */
+        button:active {
+            transform: translateY(4px); /* ยุบตัวลง */
+            box-shadow: 0px 0px 0px #b71c1c; /* ซ่อนเงาตอนยุบ */
+        }
+
+        /* สไตล์ปุ่มเครื่องหมาย (+, -, *, /) */
+        button.operator {
+            background-color: #D32F2F;
+            box-shadow: 0px 4px 0px #9a0007;
+        }
+
+        /* สไตล์ปุ่มพิเศษ (C, =) */
+        button.special {
+            background-color: #B71C1C;
+            box-shadow: 0px 4px 0px #7f0000;
+        }
+
+        button.special:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- หน้าจอแสดงผล ใช้ disabled เพื่อไม่ให้พิมพ์จากคีย์บอร์ดโดยตรง -->
+        <input type="text" id="display" disabled>
+        
+        <div class="buttons">
+            <!-- แถวที่ 1 -->
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button onclick="appendValue('/')" class="operator">÷</button>
+            
+            <!-- แถวที่ 2 -->
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button onclick="appendValue('*')" class="operator">×</button>
+            
+            <!-- แถวที่ 3 -->
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button onclick="appendValue('-')" class="operator">-</button>
+            
+            <!-- แถวที่ 4 -->
+            <button onclick="clearDisplay()" class="special">C</button>
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="calculateResult()" class="special">=</button>
+            <button onclick="appendValue('+')" class="operator">+</button>
+        </div>
+    </div>
+
+    <script>
+        // ดึงอิลิเมนต์หน้าจอมาเก็บไว้ในตัวแปร
+        const display = document.getElementById('display');
+
+        // ฟังก์ชันรับค่าเมื่อกดปุ่ม
+        function appendValue(value) {
+            display.value += value;
+        }
+
+        // ฟังก์ชันล้างหน้าจอ (ปุ่ม C)
+        function clearDisplay() {
+            display.value = '';
+        }
+
+        // ฟังก์ชันคำนวณผลลัพธ์ (ปุ่ม =)
+        function calculateResult() {
+            try {
+                // เช็คว่าหน้าจอว่างเปล่าหรือไม่
+                if (display.value === '') return;
+                
+                // ใช้ eval() เพื่อคำนวณสตริงคณิตศาสตร์ (เช่น "2+2")
+                let result = eval(display.value);
+                
+                // จัดการกรณีหารด้วย 0 ซึ่ง JavaScript จะได้ค่า Infinity
+                if (result === Infinity || result === -Infinity) {
+                    display.value = "Error: Div by 0";
+                } else {
+                    display.value = result;
+                }
+            } catch (error) {
+                // หากใส่เครื่องหมายผิดลำดับแล้วคำนวณไม่ได้ จะแสดง Error
+                display.value = "Error";
+            }
+        }
+    </script>
+</body>
+</html>

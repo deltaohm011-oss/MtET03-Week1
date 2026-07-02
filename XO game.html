@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกม XO (Tic-Tac-Toe)</title>
+    <style>
+        /* ตั้งค่าพื้นหลังและจัดให้อยู่กึ่งกลางหน้าจอ */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            margin: 0;
+        }
+
+        /* กล่องหลักที่ครอบตัวเกมทั้งหมด */
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        /* กล่องข้อความบอกสถานะเกม */
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #555;
+            min-height: 30px; /* จองพื้นที่ไว้ไม่ให้หน้าต่างขยับเวลาเปลี่ยนข้อความ */
+        }
+
+        /* ตารางเกม 3x3 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px); /* 3 คอลัมน์ กว้างช่องละ 100px */
+            grid-gap: 10px;
+            margin: 0 auto 25px auto;
+            justify-content: center;
+        }
+
+        /* ช่องแต่ละช่องในตาราง */
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            user-select: none;
+        }
+
+        .cell:hover {
+            background-color: #eeeeee;
+        }
+
+        /* กำหนดสีให้ X และ O ให้ดูง่ายขึ้น */
+        .x {
+            color: #ff5252; /* สีแดงสำหรับ X */
+        }
+
+        .o {
+            color: #448aff; /* สีฟ้าสำหรับ O */
+        }
+
+        /* ปุ่มเริ่มเกมใหม่ */
+        .reset-btn {
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background-color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .reset-btn:hover {
+            background-color: #555;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>เกม XO (Tic-Tac-Toe)</h1>
+        
+        <!-- ข้อความแสดงผลว่าตาใคร หรือใครชนะ -->
+        <div class="status" id="status">ตาของ X</div>
+        
+        <!-- กระดานเกม -->
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่</button>
+    </div>
+
+    <script>
+        // กำหนดตัวแปรสำหรับอ้างอิงและตั้งค่าเริ่มต้น
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        
+        let board = ["", "", "", "", "", "", "", "", ""]; // เก็บค่าสถานะช่องทั้ง 9
+        let currentPlayer = "X"; // ให้ X เริ่มก่อนเสมอ
+        let gameActive = true; // สถานะว่าเกมยังดำเนินอยู่หรือไม่
+
+        // รูปแบบการชนะ (แนวนอน, แนวตั้ง, แนวทแยง)
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // แนวนอน
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // แนวตั้ง
+            [0, 4, 8], [2, 4, 6]             // แนวทแยง
+        ];
+
+        // วนลูปเพื่อใส่ Event Listener ให้ทุกช่องในกระดานรอรับการคลิก
+        cells.forEach(cell => cell.addEventListener('click', cellClicked));
+
+        function cellClicked() {
+            // ดึงค่า index ว่าคลิกที่ช่องที่เท่าไหร่
+            const cellIndex = this.getAttribute('data-index');
+
+            // ถ้าช่องนั้นมีคนกดไปแล้ว หรือเกมจบแล้ว ให้ข้ามไปไม่ต้องทำอะไร
+            if (board[cellIndex] !== "" || !gameActive) {
+                return;
+            }
+
+            // อัปเดตค่าและตรวจสอบผล
+            updateCell(this, cellIndex);
+            checkWinner();
+        }
+
+        function updateCell(cell, index) {
+            // เก็บข้อมูลใน array และแสดงผลบนหน้าจอ
+            board[index] = currentPlayer;
+            cell.innerText = currentPlayer;
+            
+            // เพิ่ม class เพื่อให้สีแตกต่างกันตาม X หรือ O
+            cell.classList.add(currentPlayer.toLowerCase());
+        }
+
+        function checkWinner() {
+            let roundWon = false;
+
+            // ตรวจสอบเงื่อนไขการชนะทุกรูปแบบ
+            for (let i = 0; i < winConditions.length; i++) {
+                const condition = winConditions[i];
+                const cellA = board[condition[0]];
+                const cellB = board[condition[1]];
+                const cellC = board[condition[2]];
+
+                // ถ้ามีช่องว่างในแถวนั้นๆ แสดงว่ายังไม่ชนะ ให้ข้ามไปตรวจแถวถัดไป
+                if (cellA === "" || cellB === "" || cellC === "") {
+                    continue;
+                }
+                
+                // ถ้าสัญลักษณ์เหมือนกันทั้ง 3 ช่อง แสดงว่ามีผู้ชนะ
+                if (cellA === cellB && cellB === cellC) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusText.innerText = `🎉 ผู้ชนะคือ ${currentPlayer}!`;
+                gameActive = false; // จบเกม
+            } else if (!board.includes("")) {
+                // ถ้ากระดานเต็มแล้วยังไม่มีผู้ชนะ แสดงว่าเสมอ
+                statusText.innerText = "เสมอ! 🤝";
+                gameActive = false; // จบเกม
+            } else {
+                // ถ้ายังไม่จบ สลับผู้เล่น
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                statusText.innerText = `ตาของ ${currentPlayer}`;
+            }
+        }
+
+        function resetGame() {
+            // ล้างค่าตัวแปรกลับเป็นค่าเริ่มต้น
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameActive = true;
+            statusText.innerText = `ตาของ ${currentPlayer}`;
+            
+            // ล้างการแสดงผลบนหน้ากระดาน
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('x', 'o'); // เอาสีออก
+            });
+        }
+    </script>
+</body>
+</html>
