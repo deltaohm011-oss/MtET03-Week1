@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>ESP32 Pin 1 Control</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin-top: 50px; 
+            background-color: #f2f2f2;
+        }
+        h1 { color: #333; }
+        .btn { 
+            padding: 15px 30px; 
+            font-size: 24px; 
+            color: white; 
+            background-color: #4CAF50; /* สีเขียวสำหรับปุ่มเปิด */
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            margin: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:active { transform: translateY(2px); }
+        .btn-off { background-color: #f44336; } /* สีแดงสำหรับปุ่มปิด */
+    </style>
+</head>
+<body>
+    <h1>ควบคุม ESP32 (Pin 1)</h1>
+    <p>สถานะ: <strong>รอการเชื่อมต่อ...</strong></p>
+    
+    <!-- เมื่อกดปุ่มจะส่ง Request ไปที่ URL /on หรือ /off -->
+    <a href="/on"><button class="btn">เปิด (ON)</button></a>
+    <a href="/off"><button class="btn btn-off">ปิด (OFF)</button></a>
+</body>
+</html>

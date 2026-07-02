@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลส่วนตัว (My Profile)</title>
+    <style>
+        /* ตกแต่งหน้าเว็บให้สวยงามด้วย CSS */
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .profile-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        /* ตกแต่งรูปภาพให้เป็นวงกลม */
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #333333;
+            font-size: 24px;
+        }
+
+        h2 {
+            margin: 5px 0 20px 0;
+            color: #777777;
+            font-size: 16px;
+            font-weight: normal;
+        }
+
+        p {
+            color: #555555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* ตกแต่งปุ่ม Link */
+        .profile-link {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .profile-link:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-container">
+        <!-- 1. ส่วนของรูปภาพ (แท็ก img) -->
+        <!-- สามารถเปลี่ยน URL ตรง src="..." เป็นลิงก์รูปภาพของคุณเองได้เลย -->
+        <img src="356045.jpg" alt="รูปโปรไฟล์ของฉัน" class="profile-image">
+        
+        <!-- 2. ส่วนของรายละเอียดข้อมูลส่วนตัว -->
+        <h1>พุฒิพัฒน์ สุทธิวงศ์เมธี</h1>
+        <h2>นักศึกษา KMUTNB</h2>
+        <p>
+            สวัสดีครับ นี่คือหน้าเว็บแนะนำตัวของฉัน 
+            ฉันมีความสนใจในด้านเทคโนโลยี การเขียนโปรแกรม 
+            และชอบเรียนรู้สิ่งใหม่ๆ อยู่เสมอ ยินดีที่ได้รู้จักครับ/ค่ะ
+        </p>
+        
+        <!-- 3. ส่วนของ URL Link (แท็ก a) -->
+        <!-- เปลี่ยน href="..." เป็นลิงก์เว็บไซต์ เฟซบุ๊ก หรือ GitHub ของคุณ -->
+        <a href="https://www.facebook.com/ohm.sutiwongmetee?locale=th_TH" target="_blank" class="profile-link">เยี่ยมชม Facebook ของฉัน</a>
+    </div>
+
+</body>
+</html>
